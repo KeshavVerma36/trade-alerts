@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: "0 12 * * 5"
   workflow_dispatch:
+    inputs:
+      args:
+        description: leave empty for a real run, or type dry
+        default: ""
 
 permissions:
   contents: write
@@ -23,7 +27,7 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: python -m unittest discover -s tests
-      - run: python weekly.py
+      - run: python weekly.py ${{ inputs.args }}
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
       - if: always()

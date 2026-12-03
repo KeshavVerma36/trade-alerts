@@ -74,6 +74,7 @@ def main():
     opens = pd.DataFrame({s: raw[f"{s}.NS"]["Open"] for s in data.index.get_level_values("symbol").unique()})
     nifty = raw["NIFTYBEES.NS"]["Open"].dropna()
     closes = pd.DataFrame({s: raw[f"{s}.NS"]["Close"] for s in opens.columns})
+    dry = "dry" in sys.argv
     picks = score(load_picks(), opens, nifty)
     last, top = train_and_pick(data)
     day = last.date().isoformat()
@@ -81,7 +82,8 @@ def main():
         new = pd.DataFrame([{"signal_date": day, "symbol": s, "price": round(float(closes.at[last, s]), 2),
                              "score": round(float(v), 5)} for s, v in top.items()], columns=COLS)
         picks = pd.concat([picks, new], ignore_index=True) if len(picks) else new
-    picks.to_csv(PICKS, index=False)
+    if not dry:
+        picks.to_csv(PICKS, index=False)
     lines = [f"Weekly picks from {day} close (live trial, not advice):"]
     for s in top.index:
         lines.append(f"- {s} near Rs{closes.at[last, s]:.2f}")
@@ -92,7 +94,8 @@ def main():
     lines.append(scorecard(picks))
     text = "\n".join(lines)
     print(text)
-    Notifier({**os.environ, "DESKTOP_ALERTS": "0"}).send("[WEEKLY] " + text)
+    if not dry:
+        Notifier({**os.environ, "DESKTOP_ALERTS": "0"}).send("[WEEKLY] " + text)
     return 0
 
 
