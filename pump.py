@@ -10,7 +10,7 @@ from research import UNIVERSE
 PUMP = 0.05
 
 
-def panel(df):
+def panel(df, keep_latest=False):
     names = [s for s in UNIVERSE if f"{s}.NS" in df.columns.get_level_values(0)]
     get = lambda col: pd.DataFrame({s: df[f"{s}.NS"][col] for s in names})
     o, h, l, c, v = get("Open"), get("High"), get("Low"), get("Close"), get("Volume")
@@ -59,7 +59,7 @@ def panel(df):
     feats["target"] = nxt
     long = pd.concat({k: f.stack(future_stack=True) for k, f in feats.items()}, axis=1)
     long.index.names = ["date", "symbol"]
-    long = long.dropna(subset=["ret120", "sma200", "target", "volr_60", "from_hi52"])
+    long = long.dropna(subset=["ret120", "sma200", "volr_60", "from_hi52"] + ([] if keep_latest else ["target"]))
     return long[long.index.get_level_values("date") >= "2011-01-01"]
 
 

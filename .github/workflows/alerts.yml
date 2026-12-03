@@ -38,4 +38,5 @@ jobs:
           git add -f trades.csv || true
           git add -f state || true
           git commit -m "results $(TZ=Asia/Kolkata date +%F)" || exit 0
+          git pull --rebase
           git push

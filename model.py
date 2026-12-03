@@ -45,9 +45,9 @@ def load_global(refresh=False):
     return out
 
 
-def build(horizons=(1, 5, 20)):
-    df = swing.load()
-    base = pump.panel(df).drop(columns=["target"])
+def build(horizons=(1, 5, 20), keep_latest=False, refresh=False):
+    df = swing.load(refresh)
+    base = pump.panel(df, keep_latest).drop(columns=["target"])
     names = sorted(base.index.get_level_values("symbol").unique())
     get = lambda col: pd.DataFrame({s: df[f"{s}.NS"][col] for s in names})
     o, c = get("Open"), get("Close")
@@ -62,7 +62,7 @@ def build(horizons=(1, 5, 20)):
         means = r.T.groupby(sec).mean().T
         ranks = means.rank(axis=1, pct=True)
         extra[f"sector_rank{k}"] = pd.DataFrame({s: ranks[sec[s]] for s in names}, index=dates)
-    g = load_global()
+    g = load_global(refresh)
     before = g.reindex(dates - pd.Timedelta(days=1), method="ffill")
     before.index = dates
     prev = g.reindex(dates - pd.Timedelta(days=2), method="ffill")
@@ -82,9 +82,6 @@ def build(horizons=(1, 5, 20)):
     data = base.join(ext, how="left")
     data["sector"] = data.index.get_level_values("symbol").map(lambda s: list(SECTORS).index(SECTOR_OF.get(s, "it")))
     return data
-
-
-BASE_X = None
 
 
 def feature_sets(data):
