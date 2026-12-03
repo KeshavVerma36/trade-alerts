@@ -11,7 +11,7 @@ def default_download(tickers, period, interval):
 
     return yf.download(
         tickers, period=period, interval=interval, progress=False,
-        group_by="ticker", auto_adjust=False, threads=True,
+        group_by="ticker", auto_adjust=False, threads=False,
     )
 
 
