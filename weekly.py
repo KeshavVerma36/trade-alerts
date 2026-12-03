@@ -33,6 +33,7 @@ def train_and_pick(data):
 
 def score(picks, opens, nifty):
     size = CAPITAL / K
+    picks = picks.astype({"entry_date": object, "exit_date": object, "ret": float, "net_ret": float, "nifty_ret": float})
     for i, p in picks[picks.ret.isna()].iterrows():
         o = opens[p.symbol].dropna()
         after = o.index[o.index > pd.Timestamp(p.signal_date)]
