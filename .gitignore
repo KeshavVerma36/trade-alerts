@@ -1,0 +1,11 @@
+.env
+state/
+logs/
+trades.csv
+.lock
+STOP
+venv/
+*.tmp
+__pycache__/
+*.pyc
+

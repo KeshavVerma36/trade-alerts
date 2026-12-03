@@ -1,0 +1,41 @@
+name: trade-alerts
+
+on:
+  schedule:
+    - cron: "35 3 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      command:
+        description: run, ping or check
+        default: run
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trade-alerts
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests
+      - run: python bot.py ${{ inputs.command || 'run' }}
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      - if: always()
+        run: |
+          python bot.py report alerts || true
+          git config user.name "trade-alerts"
+          git config user.email "trade-alerts@users.noreply.github.com"
+          git add -f trades.csv || true
+          git add -f state || true
+          git commit -m "results $(TZ=Asia/Kolkata date +%F)" || exit 0
+          git push
